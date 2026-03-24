@@ -1,0 +1,118 @@
+<div class="suggestions-page">
+  <div class="page-header">
+    <h1 class="page-title">Restock Suggestions</h1>
+
+    <!-- Status filter -->
+    <mat-form-field appearance="outline" class="status-filter">
+      <mat-label>Filter by status</mat-label>
+      <mat-select [(ngModel)]="selectedStatus" (ngModelChange)="onStatusFilterChange()">
+        <mat-option *ngFor="let opt of statusOptions" [value]="opt.value">
+          {{ opt.label }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <div *ngIf="loading" class="loading-container">
+    <mat-spinner diameter="48" />
+  </div>
+
+  <div class="page-card" *ngIf="!loading">
+
+    <table mat-table [dataSource]="suggestions" class="full-width">
+
+      <!-- Ingredient -->
+      <ng-container matColumnDef="ingredient">
+        <th mat-header-cell *matHeaderCellDef>Ingredient</th>
+        <td mat-cell *matCellDef="let s">
+          <strong>{{ s.ingredientName }}</strong>
+        </td>
+      </ng-container>
+
+      <!-- Current level -->
+      <ng-container matColumnDef="currentLevel">
+        <th mat-header-cell *matHeaderCellDef>Current Level</th>
+        <td mat-cell *matCellDef="let s">
+          <span class="qty-low">{{ s.currentLevel }}</span>
+        </td>
+      </ng-container>
+
+      <!-- Threshold -->
+      <ng-container matColumnDef="threshold">
+        <th mat-header-cell *matHeaderCellDef>Min Threshold</th>
+        <td mat-cell *matCellDef="let s">{{ s.minThreshold }}</td>
+      </ng-container>
+
+      <!-- Status -->
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let s">
+          <span class="badge" [ngClass]="getStatusClass(s.status)">
+            <mat-icon class="status-icon">{{ getStatusIcon(s.status) }}</mat-icon>
+            {{ s.status }}
+          </span>
+        </td>
+      </ng-container>
+
+      <!-- Created at -->
+      <ng-container matColumnDef="createdAt">
+        <th mat-header-cell *matHeaderCellDef>Created</th>
+        <td mat-cell *matCellDef="let s">{{ s.createdAt | date:'short' }}</td>
+      </ng-container>
+
+      <!-- Resolved at -->
+      <ng-container matColumnDef="resolvedAt">
+        <th mat-header-cell *matHeaderCellDef>Resolved</th>
+        <td mat-cell *matCellDef="let s">
+          {{ s.resolvedAt ? (s.resolvedAt | date:'short') : '—' }}
+        </td>
+      </ng-container>
+
+      <!-- Actions -->
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let s">
+          <div class="action-buttons" *ngIf="isPending(s)">
+            <button
+              mat-stroked-button
+              color="primary"
+              (click)="approve(s.id)"
+              matTooltip="Approve suggestion"
+            >
+              <mat-icon>thumb_up</mat-icon> Approve
+            </button>
+            <button
+              mat-stroked-button
+              color="warn"
+              (click)="dismiss(s.id)"
+              matTooltip="Dismiss suggestion"
+            >
+              <mat-icon>cancel</mat-icon> Dismiss
+            </button>
+          </div>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+    </table>
+
+    <!-- Empty state -->
+    <div class="empty-state" *ngIf="suggestions.length === 0">
+      <mat-icon>notifications_none</mat-icon>
+      <p *ngIf="selectedStatus === 'PENDING'">No pending suggestions — stock levels are healthy!</p>
+      <p *ngIf="selectedStatus !== 'PENDING'">No suggestions found</p>
+    </div>
+
+    <!-- Paginator -->
+    <mat-paginator
+      *ngIf="totalElements > 0"
+      [length]="totalElements"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="[10, 20, 50]"
+      (page)="onPageChange($event)"
+    />
+
+  </div>
+</div>

@@ -1,0 +1,172 @@
+<div class="sales-page">
+  <div class="page-header">
+    <h1 class="page-title">Sales</h1>
+    <button mat-raised-button color="primary" (click)="openForm()">
+      <mat-icon>add</mat-icon> New Sale
+    </button>
+  </div>
+
+  <!-- New Sale Form -->
+  <div class="page-card form-card" *ngIf="showForm">
+    <div class="form-header">
+      <h2>New Sale</h2>
+      <button mat-icon-button (click)="closeForm()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <form [formGroup]="saleForm">
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Notes (optional)</mat-label>
+        <input matInput formControlName="notes" placeholder="Any notes..." />
+      </mat-form-field>
+
+      <!-- Items -->
+      <div class="items-section">
+        <div class="items-header">
+          <h3>Items</h3>
+          <button mat-stroked-button color="primary" type="button" (click)="addItem()">
+            <mat-icon>add</mat-icon> Add Item
+          </button>
+        </div>
+
+        <div formArrayName="items">
+          <div
+            *ngFor="let item of items.controls; let i = index"
+            [formGroupName]="i"
+            class="item-row"
+          >
+            <!-- Ingredient selector -->
+            <mat-form-field appearance="outline">
+              <mat-label>Ingredient</mat-label>
+              <mat-select formControlName="ingredientId" (selectionChange)="onIngredientSelected(i)">
+                <mat-option *ngFor="let ing of ingredients" [value]="ing.id">
+                  {{ ing.name }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <!-- Quantity -->
+            <mat-form-field appearance="outline">
+              <mat-label>Quantity</mat-label>
+              <input matInput type="number" formControlName="quantity" min="1" />
+            </mat-form-field>
+
+            <!-- Unit price -->
+            <mat-form-field appearance="outline">
+              <mat-label>Unit Price</mat-label>
+              <span matTextPrefix>$&nbsp;</span>
+              <input matInput type="number" formControlName="unitPrice" min="0.01" step="0.01" />
+            </mat-form-field>
+
+            <!-- Remove button -->
+            <button mat-icon-button color="warn" type="button" (click)="removeItem(i)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Total preview -->
+        <div class="total-preview" *ngIf="items.length > 0">
+          <span>Estimated Total:</span>
+          <strong>{{ calculateTotal() | currency }}</strong>
+        </div>
+      </div>
+
+      <!-- Form actions -->
+      <div class="form-actions">
+        <button mat-button type="button" (click)="closeForm()">Cancel</button>
+        <button
+          mat-raised-button
+          color="primary"
+          type="button"
+          (click)="submitSale()"
+          [disabled]="saleForm.invalid || items.length === 0 || submitting"
+        >
+          <mat-spinner *ngIf="submitting" diameter="20" />
+          <span *ngIf="!submitting">Create Sale</span>
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- Sales table -->
+  <div class="page-card">
+    <div *ngIf="loading" class="loading-container">
+      <mat-spinner diameter="40" />
+    </div>
+
+    <table mat-table [dataSource]="sales" *ngIf="!loading" class="full-width">
+
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef>#</th>
+        <td mat-cell *matCellDef="let sale">{{ sale.id }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="employee">
+        <th mat-header-cell *matHeaderCellDef>Employee</th>
+        <td mat-cell *matCellDef="let sale">Employee #{{ sale.employeeId }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="total">
+        <th mat-header-cell *matHeaderCellDef>Total</th>
+        <td mat-cell *matCellDef="let sale">{{ sale.totalAmount | currency }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="items">
+        <th mat-header-cell *matHeaderCellDef>Items</th>
+        <td mat-cell *matCellDef="let sale">{{ sale.items?.length || 0 }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let sale">
+          <span class="badge" [ngClass]="getStatusClass(sale.status)">
+            {{ sale.status }}
+          </span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="soldAt">
+        <th mat-header-cell *matHeaderCellDef>Date</th>
+        <td mat-cell *matCellDef="let sale">{{ sale.soldAt | date:'short' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let sale">
+          <button
+            mat-icon-button
+            color="warn"
+            [disabled]="sale.status === 'VOID'"
+            (click)="voidSale(sale.id)"
+            matTooltip="Void sale"
+          >
+            <mat-icon>cancel</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+    </table>
+
+    <!-- Empty state -->
+    <div class="empty-state" *ngIf="!loading && sales.length === 0">
+      <mat-icon>point_of_sale</mat-icon>
+      <p>No sales yet</p>
+    </div>
+
+    <!-- Paginator -->
+    <mat-paginator
+      *ngIf="totalElements > 0"
+      [length]="totalElements"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="[10, 20, 50]"
+      (page)="onPageChange($event)"
+    />
+  </div>
+</div>

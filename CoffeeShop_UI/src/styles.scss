@@ -1,0 +1,41 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Roboto', sans-serif;
+  background: #f5f5f5;
+}
+
+// Shared card style used across all pages
+.page-card {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  margin-bottom: 24px;
+}
+
+// Page title
+.page-title {
+  font-size: 24px;
+  font-weight: 600;
+  color: #1a1a2e;
+  margin-bottom: 24px;
+}
+
+// Status badges
+.badge {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+
+  &.badge-success  { background: #e8f5e9; color: #2e7d32; }
+  &.badge-warning  { background: #fff8e1; color: #f57f17; }
+  &.badge-danger   { background: #ffebee; color: #c62828; }
+  &.badge-info     { background: #e3f2fd; color: #1565c0; }
+  &.badge-neutral  { background: #f5f5f5; color: #616161; }
+}
